@@ -17,8 +17,6 @@
 
 </div>
 
-![RF Matching Master 预览](public/og.png)
-
 > [!NOTE]
 > 所有计算均在浏览器本地完成。设计参数默认保存在浏览器 `localStorage` 中，不会上传用户文件或电路数据。
 
