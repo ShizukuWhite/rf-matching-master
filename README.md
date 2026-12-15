@@ -1,84 +1,86 @@
+[![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0969da?style=for-the-badge)](./README.zh-CN.md)
+
 <div align="center">
 
 # RF Matching Master
 
-### 交互式 50 Ω 射频阻抗匹配与 Smith 圆图工程工作台
+### Interactive 50 Ω impedance matching and Smith chart workbench
 
-面向射频工程师、硬件开发者与微波课程学习者的现代化本地 Web 工具。  
-自由构建设备链路，实时观察阻抗轨迹，并快速寻找低反射匹配方案。
+A local web app for RF engineers, hardware developers, and microwave engineering students.  
+Build a network, watch the impedance move in real time, and find a match that minimizes reflection.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=081018)](https://react.dev/)
 [![Vinext](https://img.shields.io/badge/Vinext-1.0_beta-7C3AED)](https://github.com/cloudflare/vinext)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D22.13-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Tests](https://img.shields.io/badge/RF_math_tests-passing-22C55E)](#测试与构建)
+[![Tests](https://img.shields.io/badge/RF_math_tests-passing-22C55E)](#tests-and-build)
 
-[功能概览](#功能概览) · [快速开始](#快速开始) · [数学模型](#数学模型) · [项目结构](#项目结构) · [工程注意事项](#工程注意事项)
+[Features](#features) · [Quick start](#quick-start) · [Mathematical model](#mathematical-model) · [Project structure](#project-structure) · [Hardware considerations](#hardware-considerations)
 
 </div>
 
 > [!NOTE]
-> 所有计算均在浏览器本地完成。设计参数默认保存在浏览器 `localStorage` 中，不会上传用户文件或电路数据。
+> All calculations run in your browser. Designs are saved in `localStorage` by default. Files and circuit data stay on your device.
 
-## 为什么使用 RF Matching Master？
+## Why RF Matching Master?
 
-传统在线 Smith Chart 工具常被限制在固定的 L、π 或 T 型拓扑中。本项目使用动态器件链与 ABCD 矩阵级联，让用户可以自由组合串联、并联与分布参数器件，并立即看到每一级网络如何改变负载阻抗。
+Explore networks beyond fixed L, π, and T topologies. The app cascades ABCD matrices for a chain of series, shunt, and distributed elements so you can see how each stage transforms the load.
 
-| 能力 | 说明 |
+| Capability | What you can do |
 | --- | --- |
-| 动态拓扑 | 自由添加、删除、拖拽重排器件，不局限于固定匹配结构 |
-| 实时 Smith Chart | 滑块变化即时映射到阻抗轨迹、级联节点和最终输入点 |
-| 工程指标 | 同步计算输入阻抗、反射系数、VSWR、回波损耗与匹配评分 |
-| 智能建议 | 搜索两级无源 L/C 匹配方案，并提供参数边界与高驻波提示 |
-| 本地数据 | 自动保存设计，支持 JSON 导入/导出及结果复制 |
-| 可复现输出 | 导出节点 CSV、Smith Chart PNG 和完整设计 JSON |
+| Flexible topology | Add, remove, and drag components into any order |
+| Live Smith chart | Watch the trace, intermediate nodes, and input point move as you adjust sliders |
+| Metrics | Track input impedance, reflection coefficient, VSWR, return loss, and match score |
+| Matching assistant | Search two-element passive LC networks and check parameter limits and high VSWR warnings |
+| Local storage | Autosave designs, import or export JSON, and copy results |
+| Reproducible outputs | Export node data as CSV, charts as PNG, and designs as JSON |
 
-## 功能概览
+## Features
 
-### 动态器件链
+### Component chain
 
-支持以下理想器件：
+Choose from these ideal elements.
 
-- 串联电感：`0.1–100 nH`
-- 并联电感：`0.1–100 nH`
-- 串联电容：`0.1–20 pF`
-- 并联电容：`0.1–20 pF`
-- 串联电阻：`0–200 Ω`
-- 并联电阻：`1–1000 Ω`
-- 理想传输线：`Zc = 5–200 Ω`，电长度 `0–360°`
+- Series inductor `0.1–100 nH`
+- Shunt inductor `0.1–100 nH`
+- Series capacitor `0.1–20 pF`
+- Shunt capacitor `0.1–20 pF`
+- Series resistor `0–200 Ω`
+- Shunt resistor `1–1000 Ω`
+- Ideal transmission line with `Zc = 5–200 Ω` and electrical length `0–360°`
 
-每个器件都具有独立滑块和精确数值输入框。器件顺序改变后，计算结果和图形会自动更新。
+Each element has a slider and a numeric input for precise adjustments. Reordering the chain updates the calculations and chart automatically.
 
-### 高性能 Smith Chart
+### Smith chart rendering
 
-- 恒阻圆、恒抗圆、恒导圆与恒纳圆网格
-- 高 DPI Canvas 渲染
-- 静态网格层和动态轨迹层分离，减少交互重绘开销
-- 鼠标悬停读取归一化阻抗、实际阻抗与反射系数
-- 级联节点、当前终点和参数扫描轨迹联动高亮
-- 支持隐藏网格、节点或轨迹，并可下载 PNG
+- Grids for constant resistance, reactance, conductance, and susceptance
+- High-DPI Canvas rendering
+- Separate static grid and dynamic trace layers to reduce redraws
+- Hover readouts for normalized impedance, actual impedance, and reflection coefficient
+- Linked highlighting of cascade nodes, the endpoint, and parameter sweeps
+- Independent visibility controls for grids, nodes, and traces, plus PNG export
 
-### 匹配助手
+### Matching assistant
 
-内置优化器会遍历常见两级串/并联 L/C 组合，对候选值进行搜索与局部细化，并按照反射系数大小选择更优方案。界面还会根据当前状态提供：
+The optimizer searches common two-element series and shunt LC combinations, refines candidates locally, and ranks them by reflection coefficient magnitude. The interface also offers guidance based on the current design.
 
-- VSWR 和回波损耗目标提示
-- 容性或感性负载的调参方向
-- 参数接近滑块边界的警告
-- 高驻波功率风险提示
-- 器件 Q 值、SRF、PCB 寄生与 VNA 验证建议
+- VSWR and return loss targets
+- Tuning direction for capacitive and inductive loads
+- Warnings near slider limits
+- Power risks at high VSWR
+- Component Q, SRF, PCB parasitics, and VNA verification
 
-## 快速开始
+## Quick start
 
-### Windows 一键启动
+### Windows launcher
 
-1. 安装 [Node.js 22](https://nodejs.org/) 或更高版本。
-2. 下载或克隆本仓库。
-3. 双击 `start-rf-matching-master.bat`。
+1. Install [Node.js 22](https://nodejs.org/) or later.
+2. Download or clone this repository.
+3. Double-click `start-rf-matching-master.bat`.
 
-启动器会自动检查运行环境、在首次启动时安装依赖，并在本地服务就绪后打开浏览器。保持启动窗口开启，按 `Ctrl+C` 可停止服务。
+The launcher checks your environment, installs dependencies on first use, and opens the browser when the local server is ready. Leave the window open. Press `Ctrl+C` to stop the server.
 
-### 命令行启动
+### Command line
 
 ```bash
 git clone <your-repository-url>
@@ -87,41 +89,41 @@ pnpm install
 pnpm dev
 ```
 
-浏览器访问：<http://localhost:3000/>
+Open <http://localhost:3000/> in your browser.
 
-### 生产构建
+### Production build
 
 ```bash
 pnpm build
 pnpm start
 ```
 
-## 使用流程
+## Designing a match
 
-1. 输入工作频率，例如 `2.4 GHz`。
-2. 输入负载阻抗，例如 `15-j20 Ω`。
-3. 从器件库加入串联、并联或传输线器件。
-4. 拖动参数滑块，观察 Smith Chart 轨迹和实时指标。
-5. 将最终点调向圆心，或使用“智能生成两级匹配方案”。
-6. 导出 JSON、CSV 或 PNG，保存设计与分析结果。
+1. Enter the operating frequency, such as `2.4 GHz`.
+2. Enter the load impedance, such as `15-j20 Ω`.
+3. Add series elements, shunt elements, or transmission lines from the library.
+4. Adjust the sliders and watch the Smith chart and live metrics.
+5. Move the endpoint toward the center or choose **智能生成两级匹配方案** to generate a two-element match.
+6. Export JSON, CSV, or PNG to save the design and results.
 
-## 数学模型
+## Mathematical model
 
-系统参考阻抗固定为：
+The system uses a fixed reference impedance.
 
 $$Z_0 = 50\ \Omega$$
 
-输入反射系数为：
+The input reflection coefficient is
 
 $$\Gamma = \frac{Z_{in}-Z_0}{Z_{in}+Z_0}$$
 
-驻波比与回波损耗分别为：
+VSWR and return loss follow from the reflection coefficient.
 
 $$VSWR = \frac{1+|\Gamma|}{1-|\Gamma|}$$
 
 $$RL = -20\log_{10}|\Gamma|$$
 
-网络从负载端向源端逐级回推。串联阻抗、并联导纳与理想传输线分别采用以下 ABCD 矩阵：
+The calculation proceeds from load to source. The following ABCD matrices represent series impedance, shunt admittance, and an ideal transmission line, respectively.
 
 $$
 M_{series}=\begin{bmatrix}1 & Z\\0 & 1\end{bmatrix},\qquad
@@ -135,97 +137,97 @@ j\frac{\sin\theta}{Z_c} & \cos\theta
 \end{bmatrix}
 $$
 
-级联矩阵为 $M=M_1M_2\cdots M_n$，最终输入阻抗为：
+For a cascade $M=M_1M_2\cdots M_n$, the input impedance is
 
 $$Z_{in}=\frac{AZ_L+B}{CZ_L+D}$$
 
-实现中对开路、短路、极小分母、非有限数值和接近 $|\Gamma|=1$ 的情况进行了保护，避免异常输入导致界面崩溃。
+The implementation handles open and short circuits, near-zero denominators, nonfinite values, and cases near $|\Gamma|=1$ to keep the interface responsive.
 
-## 技术栈
+## Technology
 
-- **TypeScript 5.9**：类型安全的 RF 数学核心与 UI 状态
-- **React 19**：组件化交互界面
-- **Vinext + Vite**：开发服务器与生产构建
-- **Canvas 2D**：高 DPI Smith Chart 和轨迹绘制
-- **CSS**：自适应专业工程仪表盘界面
-- **Node Test Runner**：数学模型与渲染内容测试
+- **TypeScript 5.9** for RF calculations and typed UI state
+- **React 19** for interactive components
+- **Vinext + Vite** for development and production builds
+- **Canvas 2D** for high-DPI Smith charts and traces
+- **CSS** for the responsive dashboard
+- **Node Test Runner** for math and rendering tests
 
-## 项目结构
+## Project structure
 
 ```text
 rf-matching-master/
 ├─ app/
 │  ├─ components/
-│  │  ├─ RFWorkbench.tsx       # 主工作台与状态管理
-│  │  ├─ SmithChart.tsx        # 双层 Canvas Smith Chart
-│  │  ├─ ComponentChain.tsx    # 动态器件链与参数控制
-│  │  └─ AdvisorPanel.tsx      # 匹配评分、优化与工程提示
-│  ├─ lib/rf.ts                # 复数、ABCD、级联与优化算法
-│  ├─ globals.css              # 全局设计系统与响应式布局
-│  ├─ layout.tsx               # 页面元数据
-│  └─ page.tsx                 # 应用入口
-├─ public/                     # 图标与社交预览图
-├─ scripts/wait-and-open.ps1   # Windows 启动辅助脚本
-├─ tests/                      # RF 数学与 SSR 测试
+│  │  ├─ RFWorkbench.tsx       # Workbench and state management
+│  │  ├─ SmithChart.tsx        # Two-layer Canvas chart
+│  │  ├─ ComponentChain.tsx    # Component chain and controls
+│  │  └─ AdvisorPanel.tsx      # Scoring, optimization, and tips
+│  ├─ lib/rf.ts                # Complex numbers, ABCD, cascades, optimization
+│  ├─ globals.css              # Global styles and responsive layout
+│  ├─ layout.tsx               # Page metadata
+│  └─ page.tsx                 # Application entry point
+├─ public/                     # Icons and social previews
+├─ scripts/wait-and-open.ps1   # Windows launcher helper
+├─ tests/                      # RF math and SSR tests
 ├─ start-rf-matching-master.bat
 └─ package.json
 ```
 
-## 测试与构建
+## Tests and build
 
-运行完整验证：
+Run the full validation suite.
 
 ```bash
 pnpm test
 ```
 
-测试覆盖：
+The suite covers the following cases.
 
-- 复阻抗字符串解析
-- 串联器件与传输线 ABCD 计算
-- Smith Chart 中心点与边界点映射
-- 两级匹配优化器的实际改善效果
-- 服务端渲染内容和无障碍标签
-- 生产构建完整性
+- Complex impedance string parsing
+- ABCD calculations for series elements and transmission lines
+- Smith chart center and boundary mapping
+- Measured improvement from two-element optimization
+- Server-rendered content and accessibility labels
+- Production build integrity
 
-## 数据导入与导出
+## Import and export
 
-| 格式 | 用途 |
+| Format | Purpose |
 | --- | --- |
-| JSON | 保存完整频率、负载、器件链与计算结果；也可再次导入 |
-| CSV | 导出每一级级联节点的阻抗数据，便于表格分析 |
-| PNG | 保存当前 Smith Chart、轨迹与最终匹配点 |
-| Clipboard | 快速复制结构化计算结果 |
+| JSON | Save and reload frequency, load, component chain, and results |
+| CSV | Analyze impedance at each cascade node in a spreadsheet |
+| PNG | Capture the chart, trace, and final match |
+| Clipboard | Copy structured results |
 
-## 工程注意事项
+## Hardware considerations
 
-本工具使用理想集总元件和理想无损传输线模型，适合拓扑探索、初值估算、教学演示和设计沟通。实际硬件中还需要考虑：
+The model uses ideal lumped elements and lossless transmission lines. Use it to compare topologies, estimate starting values, teach matching, and discuss designs. For hardware, account for the following factors.
 
-- 电感和电容的 Q 值、自谐振频率与容差
-- 器件封装、焊盘、过孔与接地回路寄生
-- PCB 介电常数、损耗角正切、线宽和铜厚
-- 功率器件的电压、电流与热限制
-- 偏置网络、稳定性和带宽目标
-- EM 仿真、去嵌入与 VNA 实测校准
+- Inductor and capacitor Q, self-resonant frequency, and tolerances
+- Package, pad, via, and ground return parasitics
+- PCB permittivity, loss tangent, trace width, and copper thickness
+- Voltage, current, and thermal limits of power devices
+- Bias networks, stability, and bandwidth targets
+- EM simulation, de-embedding, and calibrated VNA measurements
 
 > [!WARNING]
-> 高 VSWR 条件下请勿直接连接高功率功放。应先降低输出功率，并确认器件耐压、电流峰值和负载稳定性。
+> Avoid connecting a high-power amplifier directly to a high-VSWR load. Reduce output power first and check voltage ratings, peak currents, and load stability.
 
-## 参与改进
+## Contributing
 
-欢迎提交 Issue 或 Pull Request。建议在提交前运行：
+Issues and pull requests are welcome. Before submitting, run the following checks.
 
 ```bash
 pnpm test
 pnpm lint
 ```
 
-如果修改了 RF 数学核心，请同时补充对应的边界条件和数值测试。
+When changing the RF math, include numerical and boundary tests for the affected cases.
 
 ---
 
 <div align="center">
 
-为更直观的 50 Ω 阻抗匹配设计而构建。
+Built to make 50 Ω impedance matching easier to visualize.
 
 </div>
